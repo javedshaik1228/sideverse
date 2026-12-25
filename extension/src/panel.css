@@ -1,0 +1,315 @@
+/* Everything is scoped to the panel and its button; YouTube is left alone. */
+#sideverse-panel {
+  --sv-text: #fff;
+  --sv-soft: rgb(255 255 255 / 0.72);
+  --sv-dim: rgb(255 255 255 / 0.5);
+  --sv-tint: rgb(255 255 255 / 0.14);
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: var(--sv-height, 480px);
+  margin-bottom: 16px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #1c1a1d;
+  color: var(--sv-text);
+  font: 400 14px/1.4 "Sideverse Figtree", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-align: start;
+}
+#sideverse-panel [hidden] { display: none !important; }
+#below > #sideverse-panel { margin-top: 12px; }
+ytd-watch-flexy[fullscreen] #sideverse-panel,
+.ytp-fullscreen #sideverse-toggle { display: none !important; }
+
+/* Artwork: two blurred copies drifting at different speeds while the video
+   plays. The owner asked for motion even when the system reduces it. */
+#sideverse-panel .sv-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+#sideverse-panel .sv-art i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(170cqw, 900px);
+  aspect-ratio: 1;
+  margin: calc(max(170cqw, 900px) / -2);
+  animation: sv-drift 70s linear infinite paused;
+}
+#sideverse-panel .sv-art i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 40%;
+  background: var(--sv-image) center / cover;
+  filter: blur(48px) saturate(1.5) brightness(0.6);
+}
+#sideverse-panel .sv-art i + i {
+  width: max(100cqw, 520px);
+  margin: calc(max(100cqw, 520px) / -4) calc(max(100cqw, 520px) / -1.4);
+  opacity: 0.75;
+  animation-duration: 46s;
+  animation-direction: reverse;
+}
+#sideverse-panel .sv-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.36);
+}
+#sideverse-panel.sv-moving .sv-art i { animation-play-state: running; }
+@keyframes sv-drift { to { transform: rotate(1turn); } }
+
+/* Header */
+#sideverse-panel .sv-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 10px 8px 20px;
+}
+#sideverse-panel .sv-names { flex: 1; min-width: 0; }
+#sideverse-panel .sv-title,
+#sideverse-panel .sv-artist { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#sideverse-panel .sv-title { font-size: 14px; font-weight: 600; }
+#sideverse-panel .sv-artist { font-size: 13px; color: var(--sv-soft); }
+
+#sideverse-panel button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#sideverse-panel :is(button, input, .sv-lines):focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+#sideverse-panel .sv-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+#sideverse-panel .sv-round:hover { background: var(--sv-tint); }
+.sv-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Lines */
+#sideverse-panel .sv-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#sideverse-panel .sv-lines {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 12px 20px 32px;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  mask-image: linear-gradient(transparent, #000 20px, #000 calc(100% - 48px), transparent);
+}
+#sideverse-panel .sv-lines:hover { scrollbar-color: rgb(255 255 255 / 0.4) transparent; }
+#sideverse-panel .sv-line {
+  margin: 0 0 6px;
+  padding: 3px 0;
+  color: var(--sv-text);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+#sideverse-panel.sv-synced .sv-lines { padding-bottom: calc(var(--sv-height, 480px) * 0.55); }
+#sideverse-panel.sv-synced .sv-line {
+  margin-bottom: 12px;
+  font-size: clamp(22px, 6.8cqw, 30px);
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+  color: var(--sv-dim);
+  cursor: pointer;
+  transform: scale(0.97);
+  transform-origin: left center;
+  filter: blur(calc(var(--sv-away, 0) * 0.65px));
+  transition: color 0.4s ease, filter 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#sideverse-panel.sv-synced .sv-line:dir(rtl) { transform-origin: right center; }
+#sideverse-panel.sv-synced .sv-line.sv-now { color: var(--sv-text); transform: none; filter: none; }
+#sideverse-panel.sv-synced .sv-lines:hover .sv-line,
+#sideverse-panel.sv-synced .sv-lines:focus-visible .sv-line,
+#sideverse-panel.sv-synced.sv-free .sv-line { filter: none; }
+#sideverse-panel.sv-synced .sv-line:hover { color: var(--sv-text); }
+#sideverse-panel .sv-break { display: flex; gap: 8px; padding: 12px 0; }
+#sideverse-panel .sv-break i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+
+#sideverse-panel .sv-resume {
+  position: absolute;
+  bottom: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border-radius: 18px;
+  background: #fff;
+  color: #111;
+  font-weight: 600;
+}
+
+/* Footer */
+#sideverse-panel .sv-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 4px 12px 4px 20px;
+  font-size: 13px;
+  color: var(--sv-soft);
+}
+#sideverse-panel .sv-timing { display: flex; align-items: center; margin-inline-start: auto; }
+#sideverse-panel .sv-step { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 18px; line-height: 1; }
+#sideverse-panel .sv-timing > span { margin-inline-end: 6px; }
+#sideverse-panel .sv-step:hover { background: var(--sv-tint); color: #fff; }
+#sideverse-panel .sv-offset { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+#sideverse-panel .sv-text-button { padding: 6px 0; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Search */
+#sideverse-panel .sv-finder { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 4px 20px 0; }
+#sideverse-panel .sv-back { display: flex; align-items: center; gap: 4px; align-self: flex-start; margin-bottom: 8px; text-decoration: none; }
+#sideverse-panel .sv-hint { margin: 0 0 12px; color: var(--sv-soft); }
+#sideverse-panel .sv-search { display: flex; gap: 8px; margin-bottom: 12px; }
+#sideverse-panel .sv-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px;
+  background: rgb(0 0 0 / 0.35);
+  color: #fff;
+  color-scheme: dark;
+  font: inherit;
+}
+#sideverse-panel .sv-input::placeholder { color: var(--sv-soft); }
+#sideverse-panel .sv-pill { height: 36px; padding: 0 16px; border-radius: 18px; background: #fff; color: #111; font-weight: 600; }
+#sideverse-panel .sv-results { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 0 0 12px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.4) transparent; }
+#sideverse-panel .sv-results .sv-hint { padding: 0 10px; }
+#sideverse-panel .sv-result { display: block; width: 100%; padding: 8px 10px; border-radius: 8px; text-align: start; }
+#sideverse-panel .sv-result:hover { background: var(--sv-tint); }
+#sideverse-panel .sv-result > * { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#sideverse-panel .sv-result b { font-weight: 600; }
+#sideverse-panel .sv-result span { font-size: 13px; color: var(--sv-soft); }
+
+/* Loading and messages */
+#sideverse-panel .sv-loading { padding: 16px 20px; }
+#sideverse-panel .sv-loading i { display: block; height: 22px; margin-bottom: 20px; border-radius: 6px; background: var(--sv-tint); }
+#sideverse-panel .sv-message { margin: auto; padding: 20px; text-align: center; }
+#sideverse-panel .sv-message p { margin: 0 0 16px; }
+
+/* Button in the player controls */
+#sideverse-toggle { display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+#sideverse-toggle .sv-icon { width: 24px; height: 24px; padding: 0; opacity: 0.75; }
+#sideverse-toggle:hover .sv-icon,
+#sideverse-toggle[aria-pressed="true"] .sv-icon { opacity: 1; }
+#sideverse-toggle[aria-pressed="true"] { text-decoration: none; box-shadow: inset 0 -3px 0 -1px #fff; }
+
+/* Lyric mode. Both halves are popovers, so browser popover styles are undone. */
+html.sideverse-stage { overflow: hidden !important; }
+html.sideverse-stage #sideverse-panel {
+  --sv-side: calc(var(--sv-split, 60vw) + 2.5vw);
+  --sv-room: calc(100vw - var(--sv-split, 60vw)); /* width of the lyrics side */
+  --sv-height: 100vh;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0 3vw 0 var(--sv-side);
+  border: 0;
+  border-radius: 0;
+}
+/* The player fills its side; the picture inside keeps its own shape, with the
+   artwork showing through around it. */
+html.sideverse-stage ytd-player[popover] {
+  position: fixed;
+  inset: 3vh auto auto 2vw;
+  display: block;
+  box-sizing: border-box;
+  width: calc(var(--sv-split, 60vw) - 3.5vw);
+  height: 94vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+}
+html.sideverse-wide ytd-player[popover] { inset-block-start: 7vh; width: 96vw; height: 90vh; }
+html.sideverse-stage ytd-player[popover] :is(#container, #movie_player) { width: 100% !important; height: 100% !important; background: none !important; }
+
+.sv-divider { display: none; }
+html.sideverse-stage #sideverse-panel .sv-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sv-split, 60vw) - 12px);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+#sideverse-panel .sv-divider::before {
+  content: "";
+  width: 5px;
+  height: 72px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.45);
+  transition: height 0.25s ease, background-color 0.25s ease, opacity 0.4s ease;
+}
+#sideverse-panel .sv-divider:is(:hover, :focus-visible)::before,
+html.sideverse-dragging #sideverse-panel .sv-divider::before { height: 140px; background: #fff; }
+html.sideverse-idle:not(.sideverse-dragging) #sideverse-panel .sv-divider:not(:focus-visible)::before { opacity: 0; }
+html.sideverse-wide #sideverse-panel .sv-divider { display: none; }
+/* Keep the drag going when the pointer passes over the video */
+html.sideverse-dragging ytd-player[popover] { pointer-events: none; }
+html.sideverse-dragging, html.sideverse-dragging * { cursor: col-resize !important; user-select: none !important; }
+
+html.sideverse-stage #sideverse-panel .sv-art i { width: 125vw; margin: -62.5vw; }
+html.sideverse-stage #sideverse-panel .sv-art i + i { width: 70vw; margin: -20vw -50vw; }
+html.sideverse-stage #sideverse-panel .sv-header { padding: 4vh 0 1vh; }
+html.sideverse-stage #sideverse-panel .sv-title { font-size: 20px; }
+html.sideverse-stage #sideverse-panel .sv-artist { font-size: 16px; }
+html.sideverse-stage #sideverse-panel .sv-lines {
+  padding-inline: 0;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 14%, #000 72%, transparent);
+}
+html.sideverse-stage #sideverse-panel:not(.sv-synced) .sv-lines { padding-block: 8vh 24vh; }
+html.sideverse-stage #sideverse-panel:not(.sv-synced) .sv-line { font-size: clamp(18px, var(--sv-room) * 0.044, 38px); }
+html.sideverse-stage #sideverse-panel.sv-synced .sv-lines { padding-block: 26vh 60vh; }
+html.sideverse-stage #sideverse-panel.sv-synced .sv-line { margin-bottom: 0.62em; font-size: clamp(24px, var(--sv-room) * 0.072, 72px); }
+html.sideverse-stage #sideverse-panel .sv-break i { width: 14px; height: 14px; }
+html.sideverse-stage #sideverse-panel .sv-footer { padding: 0 0 3vh; }
+html.sideverse-stage #sideverse-panel .sv-resume { left: calc(100vw - var(--sv-room) / 2); bottom: 10vh; }
+html.sideverse-stage #sideverse-panel .sv-finder { padding: 2vh 0 4vh; }
+html.sideverse-wide #sideverse-panel :is(.sv-names, .sv-body, .sv-footer) { visibility: hidden; }
+html.sideverse-wide #sideverse-panel .sv-header { padding-top: 1.4vh; }
+
+/* Controls step back while the mouse rests */
+html.sideverse-stage #sideverse-panel :is(.sv-round, .sv-footer) { transition: opacity 0.4s ease; }
+html.sideverse-idle #sideverse-panel :is(.sv-round, .sv-footer):not(:focus-visible, :focus-within) { opacity: 0; }
+html.sideverse-idle #sideverse-panel { cursor: none; }

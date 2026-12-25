@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Sideverse: synced lyrics beside videos",
+  "short_name": "Sideverse",
+  "version": "1.0.0",
+  "description": "Shows time-synced song lyrics in a panel next to the video on YouTube.",
+  "icons": { "48": "icons/icon.svg", "96": "icons/icon.svg" },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["src/page.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["src/lrc.js", "src/match.js", "src/lrclib.js", "src/store.js", "src/panel.js", "src/stage.js", "src/content.js"],
+      "css": ["src/panel.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["fonts/*.woff2"], "matches": ["https://www.youtube.com/*"] }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "sideverse@sideverse.extension",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["websiteContent"] }
+    }
+  }
+}
